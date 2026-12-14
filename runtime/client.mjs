@@ -18,7 +18,7 @@ export function toolsDiscovered(text) {
     } else if (char === '"') quoted = true;
     else if (char === '{') depth++;
     else if (char === '}' && --depth === 0) {
-      try { const value = JSON.parse(text.slice(start, index + 1)); return Array.isArray(value.tools) && value.tools.every(tool => typeof tool.name === 'string'); }
+      try { const value = JSON.parse(text.slice(start, index + 1)); return Array.isArray(value.tools) && value.tools.length > 0 && value.tools.every(tool => typeof tool.name === 'string'); }
       catch { return false; }
     }
   }

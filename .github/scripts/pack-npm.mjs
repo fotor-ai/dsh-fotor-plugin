@@ -10,7 +10,7 @@ import { gunzipSync } from 'node:zlib';
 
 export const NAME = '@fotor-ai/dsh-fotor-plugin';
 export const REPOSITORY = 'https://github.com/fotor-ai/dsh-fotor-plugin';
-export const GRAPH_SHA256 = 'ed36f07e1a69956b927417c02f12b63acac7b0500cdf248203d537ea5d1d603a';
+export const GRAPH_SHA256 = 'ef5b3d6be6d2316c08765212e8758e86e914abcac294e1c4b97fa317b6733f6a';
 export const NPM_VERSION = '11.21.1';
 export const NODE_RANGE = '>=24.2.0 <25.0.0 || 26.x';
 const ownFiles = ['cordis.patch.yml', 'configuration.example.yml', 'INSTALL.md',
@@ -66,12 +66,20 @@ export function validateInput(input) {
   assert.match(manifest.version, /^\d+\.\d+\.\d+(?:-test\.[1-9]\d*)?$/);
   assert.equal(manifest.repository, REPOSITORY);
   assert.equal(manifest.private, true);
-  assert.deepEqual(manifest.dependencies, { 'mcp-remote': '0.15.2' });
-  assert.deepEqual(manifest.engines, { dsh: '>=0.2.1-rc.2 <0.3.0-0', node: NODE_RANGE });
+  assert.deepEqual(manifest.dependencies, { 'mcp-remote': '0.18.3' });
+  assert.deepEqual(manifest.engines, { dsh: '>=0.3.0-rc.1', node: NODE_RANGE });
+  const peers = {
+    '@deepseek-ai/dsh-mcp-client': manifest.engines.dsh,
+    '@deepseek-ai/dsh-skill-filesystem': manifest.engines.dsh,
+    '@deepseek-ai/schemastery': '^3.20.0',
+  };
+  assert.deepEqual(manifest.peerDependencies, peers);
+  assert.deepEqual(manifest.peerDependenciesMeta, Object.fromEntries(
+    Object.keys(peers).map(name => [name, { optional: true }])));
   assert.deepEqual(manifest.dsh, { bundle: { patch: './cordis.patch.yml' } });
   assert.deepEqual([...manifest.files].sort(), [...ownFiles].sort());
   const allowed = ['name', 'version', 'description', 'author', 'homepage', 'repository',
-    'license', 'private', 'engines', 'icon', 'files', 'dsh', 'dependencies', 'type', 'exports'];
+    'license', 'private', 'engines', 'icon', 'files', 'dsh', 'dependencies', 'type', 'exports', 'peerDependencies', 'peerDependenciesMeta'];
   assert.equal(manifest.type, 'module');
   assert.deepEqual(manifest.exports, { './skills': './runtime/skills.mjs', './mcp': './runtime/mcp.mjs' });
   assert(Object.keys(manifest).every(key => allowed.includes(key)), 'Unexpected manifest field');
@@ -81,7 +89,7 @@ export function validateInput(input) {
   assert.equal(lock.requires, true);
   assert.deepEqual(Object.keys(lock).sort(), ['lockfileVersion', 'name', 'packages', 'requires', 'version']);
   assert.deepEqual(lock.packages[''], Object.fromEntries(
-    ['name', 'version', 'license', 'dependencies', 'engines'].map(key => [key, manifest[key]])));
+    ['name', 'version', 'license', 'dependencies', 'engines', 'peerDependencies', 'peerDependenciesMeta'].map(key => [key, manifest[key]])));
   const graph = Object.fromEntries(Object.entries(lock.packages).filter(([key]) => key));
   assert.equal(sha256(canonical(graph)), GRAPH_SHA256, 'Dependency lock differs from reviewed graph');
   const releaseFiles = ['.github/workflows/publish-npm.yml',

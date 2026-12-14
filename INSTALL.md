@@ -4,11 +4,11 @@ DeepSeek Harness is abbreviated as `dsh` in commands and native identifiers. Thi
 
 ## 1. Check prerequisites
 
-The current acceptance baseline is Linux DeepSeek Harness Web `0.2.1-rc.3` and stable Node `>=24.2.0 <25.0.0 || 26.x`. Earlier rc.2 results retain their original scope; the declared host range remains `>=0.2.1-rc.2 <0.3.0-0`. Node is not bundled. Check `dsh --version` and `node --version`; do not upgrade a daily installation implicitly. See the official [DeepSeek Harness repository](https://github.com/deepseek-ai/deepseek-harness) and [Node downloads](https://nodejs.org/en/download). Desktop, headless and ACP require separate acceptance.
+Use DeepSeek Harness Web `>=0.3.0-rc.1`. This candidate targets Web `0.3.0-rc.1` with stable Node 24.x from 24.22.3 or 26.x from 26.13.1. Check both `dsh --version` and `node --version` before installing. Node is external. Later host versions must also satisfy the host’s own Node requirements. Desktop, headless and ACP require separate acceptance.
 
 ## 2. Choose one source
 
-GitHub downloads the pinned **mcp-remote 0.15.2** dependency through the host package manager. npm artifacts carry its complete reviewed runtime tree. Neither path needs a separate bridge installation. Skills remain script-free; the package has no installation lifecycle hook.
+GitHub downloads the pinned **mcp-remote 0.18.3** dependency through the host package manager. npm artifacts carry its complete reviewed runtime tree. Neither path needs a separate bridge installation. Skills remain script-free; the package has no installation lifecycle hook.
 
 Choose one source and a profile. Test channels must actually contain the requested version before use:
 
@@ -35,7 +35,7 @@ dsh plugin --profile "$FOTOR_PROFILE" list --depth Infinity --json
 dsh plugin --profile "$FOTOR_PROFILE" why @fotor-ai/dsh-fotor-plugin
 ```
 
-Use the returned package root and actual dependency resolution for diagnosis, not a guessed pnpm store directory. Bundled npm dependencies can be absent from the ordinary dependency list; the installed package carries `node_modules/mcp-remote/package.json` and its `dist/client.js` and `dist/proxy.js`. Git installations use package-manager-owned links. Verify the bridge is 0.15.2.
+Use the returned package root and actual dependency resolution for diagnosis, not a guessed pnpm store directory. Bundled npm dependencies can be absent from the ordinary dependency list; the installed package carries `node_modules/mcp-remote/package.json` and its `dist/client.js` and `dist/proxy.js`. Git installations use package-manager-owned links. Verify the bridge is 0.18.3.
 
 Installation success is the expected version/source and complete files. It does not prove MCP connection. Never read the bridge's token files to diagnose installation.
 
@@ -76,6 +76,8 @@ Connection diagnostics are `preparing`, `waiting-authorization`, `connected`, `f
 Once connected, ask for a read-only model query. Website access is a separate request; preserve browser login and open each original handoff once. Never infer website login from MCP success.
 
 ## 7. Use, update, or remove Fotor
+
+DeepSeek Harness 0.3.0-rc.1 skips Fotor 0.8.1 at startup. Keep its profile and source registration. Use the matching update below, then restart Web and check the resolved version, six skills and MCP connection. Preserve any disabled component. If the original version remains installed, stop and keep the update logs. Do not switch sources or discard the OAuth directory.
 
 Examples: “Use Fotor's existing connection to list image models”; “Connect to the Fotor website”; or explicitly choose `/fotor-connect`. Media requests follow their own skill and credit notice rules.
 

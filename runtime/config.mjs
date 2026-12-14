@@ -63,7 +63,7 @@ export async function resolveMcp(input = {}, options = {}) {
   requireValue(path.basename(proxy) === 'proxy.js', 'expected the mcp-remote proxy entry');
   const bridgeRoot = path.dirname(path.dirname(await realpath(proxy)));
   const manifest = JSON.parse(await readFile(path.join(bridgeRoot, 'package.json'), 'utf8'));
-  requireValue(manifest.name === 'mcp-remote' && manifest.version === '0.15.2', 'expected installed mcp-remote 0.15.2');
+  requireValue(manifest.name === 'mcp-remote' && manifest.version === '0.18.3', 'expected installed mcp-remote 0.18.3');
   const client = path.join(bridgeRoot, 'dist/client.js');
   await absoluteResource(client);
   const endpoint = serviceUrl(suppliedArgs?.[1] ?? input.endpoint ?? ENDPOINT);

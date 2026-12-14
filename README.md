@@ -1,11 +1,11 @@
 # Fotor for DeepSeek Harness
 
-> Requires stable Node 24.2.0 or later within 24.x, or stable Node 26.x. Current acceptance uses Linux DeepSeek Harness Web 0.2.1-rc.3. Earlier rc.2 results retain their original scope. Use the release's recorded results for the exact tested host, runtime and installation route.
+> Requires DeepSeek Harness Web `>=0.3.0-rc.1`. For Web 0.3.0-rc.1, use stable Node 24.x from 24.22.3 or 26.x from 26.13.1. Check the release record for tested host versions and installation routes.
 
 <p align="center"><img src="assets/logo.svg" width="72" alt="Fotor logo" /></p>
 
 <p align="center">
-  <img src="https://img.shields.io/static/v1?label=version&amp;message=0.8.1-test.1&amp;color=087f8c&amp;style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/static/v1?label=version&amp;message=0.8.2-test.1&amp;color=087f8c&amp;style=flat-square" alt="Version" />
   <img src="https://img.shields.io/static/v1?label=channel&amp;message=test&amp;color=a56800&amp;style=flat-square" alt="Release channel" />
   <a href="LICENSE"><img src="https://img.shields.io/static/v1?label=license&amp;message=Apache-2.0&amp;color=57606a&amp;style=flat-square" alt="Apache-2.0 license" /></a>
 </p>
@@ -18,14 +18,14 @@ Create images, video and audio with Fotor through DeepSeek Harness Web and an au
 | Field | Value |
 | --- | --- |
 | Bundle | `@fotor-ai/dsh-fotor-plugin` |
-| Version | `0.8.1-test.1` |
+| Version | `0.8.2-test.1` |
 | Release channel | `test` |
 | Service environment | `production` |
 | MCP endpoint | `https://mcp.fotor.com/mcp` |
-| Declared host range | `>=0.2.1-rc.2 <0.3.0-0` |
-| Host baseline | Linux DeepSeek Harness Web 0.2.1-rc.3 |
-| Bridge | mcp-remote 0.15.2 |
-| Node range | `>=24.2.0 <25.0.0 \|\| 26.x`, stable versions |
+| Declared host range | `>=0.3.0-rc.1` |
+| Host baseline | Linux DeepSeek Harness Web 0.3.0-rc.1 |
+| Bridge | mcp-remote 0.18.3 |
+| Bridge Node range | `>=24.2.0 <25.0.0 \|\| 26.x`, stable versions |
 | License | Apache-2.0 |
 
 ## Verification scope
@@ -56,17 +56,17 @@ This is the standalone root Bundle for [https://github.com/fotor-ai/dsh-fotor-pl
 
 The Bundle identity is `@fotor-ai/dsh-fotor-plugin`. After the corresponding npm channel is published, its alternative is `dsh plugin --profile web add "@fotor-ai/dsh-fotor-plugin" --ignore-scripts` (production) or `dsh plugin --profile web add "@fotor-ai/dsh-fotor-plugin@next" --ignore-scripts` (test). Verify the resolved version and select one source only. Bare-name npm installation follows `latest`.
 
-Installation automatically obtains **mcp-remote 0.15.2**. Git sources download it through the host package manager; npm artifacts carry its complete locked runtime tree. Fotor skills remain script-free. No installation hook runs code; host activation starts connection and may open browser consent. Node is not bundled.
+Installation automatically obtains **mcp-remote 0.18.3**. Git sources download it through the host package manager; npm artifacts carry its complete locked runtime tree. Fotor skills remain script-free. No installation hook runs code; host activation starts connection and may open browser consent. Node is not bundled.
 
 Follow the [complete installation guide](INSTALL.md):
 
-1. Check Linux DeepSeek Harness Web `0.2.1-rc.3` and stable Node **24.2.0 or later within 24.x, or 26.x**.
+1. Check Linux DeepSeek Harness Web `0.3.0-rc.1` and stable Node **24.x from 24.22.3 or 26.x from 26.13.1**.
 2. Install one source with lifecycle scripts disabled.
-3. In Web, click **Enable now** after installation; in CLI, start the selected profile. Both enabled-by-default adapters resolve their paths automatically.
+3. In Web, open **Plugins → Add plugin** for a browser installation. Click **Enable now** after installing from either entry. Both enabled-by-default adapters resolve their paths automatically.
 4. Complete browser consent when required; existing valid authorization is reused.
 5. Verify actual skill and tool discovery. Configure the model account separately; website access is a separate request.
 
-The declared host range is `>=0.2.1-rc.2 <0.3.0-0`; matching versions are not automatically verified. Desktop, headless and ACP require separate acceptance.
+The declared host range is `>=0.3.0-rc.1`; matching versions are not automatically verified. Desktop, headless and ACP require separate acceptance.
 
 <a id="dsh-configuration-and-connection"></a>
 
@@ -81,6 +81,8 @@ Use the user's confirmed daily ordinary browser. MCP-only requests do not reques
 <a id="dsh-updates"></a>
 
 ### DeepSeek Harness updates
+
+If Web skips the old 0.8.1 Bundle, retain its profile and update from the original source. Restart Web after updating.
 
 For a recorded Git source:
 
