@@ -4,7 +4,7 @@ import { authorize, checkCallbackPort } from './client.mjs';
 import { acquireLease } from './lease.mjs';
 
 const owners = new Map();
-export function startConnection(connection, { mount, status, authorizeClient = authorize, lease = acquireLease, checkPort = checkCallbackPort, wait = delay, automaticMs = 90000 }) {
+export function startConnection(connection, { mount, status, checkOwner = () => {}, authorizeClient = authorize, lease = acquireLease, checkPort = checkCallbackPort, wait = delay, automaticMs = 90000 }) {
   const key = connection.native.env.MCP_REMOTE_CONFIG_DIR + '\n' + connection.native.args[1];
   if (owners.has(key)) throw new Error('Fotor connection already active for this credential directory');
   const controller = new AbortController();
@@ -24,6 +24,7 @@ export function startConnection(connection, { mount, status, authorizeClient = a
     for (let attempt = 0; ; attempt++) {
       const attemptStarted = Date.now();
       try {
+        checkOwner();
         const result = await authorizeClient(connection, { signal: controller.signal, status: publish, automaticMs: Math.max(1, remaining) });
         remaining -= result?.automaticMsUsed ?? Date.now() - attemptStarted;
         break;

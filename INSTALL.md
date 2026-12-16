@@ -1,16 +1,16 @@
 # Install and use Fotor with DeepSeek Harness
 
-DeepSeek Harness is abbreviated as `dsh` in commands and native identifiers. This guide describes automatic configuration introduced in Fotor 0.6.1. Version 0.6.0 uses its documented manual configuration. Read the package README's version and channel, and choose a source that actually contains the target version. A candidate snapshot does not publish the npm package or change either default branch.
+DeepSeek Harness is abbreviated as `dsh` in commands and native identifiers. Check the version and channel in the [package README](README.md) and confirm that your source offers that version. For an existing installation, go to [updates](#7-use-update-or-remove-fotor).
 
 ## 1. Check prerequisites
 
-The current acceptance baseline is Linux DeepSeek Harness Web `0.2.1-rc.3` and stable Node `>=24.2.0 <25.0.0 || 26.x`. Earlier rc.2 results retain their original scope; the declared host range remains `>=0.2.1-rc.2 <0.3.0-0`. Node is not bundled. Check `dsh --version` and `node --version`; do not upgrade a daily installation implicitly. See the official [DeepSeek Harness repository](https://github.com/deepseek-ai/deepseek-harness) and [Node downloads](https://nodejs.org/en/download). Desktop, headless and ACP require separate acceptance.
+Use DeepSeek Harness Web `>=0.3.0-rc.1`. The bridge requires stable Node.js `^24.22.3 || >=26.13.1`, matching Web 0.3.0-rc.2. Use 24.22.3 or newer in the 24.x line, or 26.13.1 or newer. Node.js 25 is excluded. Check `dsh --version` and `node --version` first. Later releases must also meet their own Node requirements. Desktop, headless and ACP require separate acceptance.
 
 ## 2. Choose one source
 
-GitHub downloads the pinned **mcp-remote 0.15.2** dependency through the host package manager. npm artifacts carry its complete reviewed runtime tree. Neither path needs a separate bridge installation. Skills remain script-free; the package has no installation lifecycle hook.
+GitHub downloads the pinned **mcp-remote 0.18.3** dependency through the host package manager. npm artifacts carry its complete reviewed runtime tree. Neither path needs a separate bridge installation. Skills remain script-free; the package has no installation lifecycle hook.
 
-Choose one source and a profile. Test channels must actually contain the requested version before use:
+Choose one source and profile. GitHub and npm can publish at different times. The default GitHub branch and the unqualified npm package select stable releases. Use the test selectors only for a prerelease.
 
 ```bash
 FOTOR_PROFILE=web
@@ -35,7 +35,7 @@ dsh plugin --profile "$FOTOR_PROFILE" list --depth Infinity --json
 dsh plugin --profile "$FOTOR_PROFILE" why @fotor-ai/dsh-fotor-plugin
 ```
 
-Use the returned package root and actual dependency resolution for diagnosis, not a guessed pnpm store directory. Bundled npm dependencies can be absent from the ordinary dependency list; the installed package carries `node_modules/mcp-remote/package.json` and its `dist/client.js` and `dist/proxy.js`. Git installations use package-manager-owned links. Verify the bridge is 0.15.2.
+Use the returned package root and actual dependency resolution for diagnosis, not a guessed pnpm store directory. Bundled npm dependencies can be absent from the ordinary dependency list; the installed package carries `node_modules/mcp-remote/package.json` and its `dist/client.js` and `dist/proxy.js`. Git installations use package-manager-owned links. Verify the bridge is 0.18.3.
 
 Installation success is the expected version/source and complete files. It does not prove MCP connection. Never read the bridge's token files to diagnose installation.
 
@@ -69,7 +69,7 @@ Old complete configuration is accepted. If an old skill or bridge path no longer
 
 ## 6. Authorize and verify the connection
 
-In 0.6.1 this sequence is managed automatically after host activation. The independent bridge client reuses authorization or opens the daily browser. Complete login/consent there. It must connect and discover tools, then exit with its callback listener closed before the proxy starts. Model account login remains a separate user action.
+After host activation the bridge client reuses authorization or opens the daily browser. Complete login/consent there. It must connect and discover tools, then exit with its callback listener closed before the proxy starts. Model account login remains a separate user action.
 
 Connection diagnostics are `preparing`, `waiting-authorization`, `connected`, `failed` or `stopped`. The adapter being active is not a connected MCP. Authorization waits at most ten minutes and can be cancelled by disabling the MCP component. Failure does not loop through browser prompts; deliberately disable/enable to retry. Use the [authentication guide](skills/fotor-connect/references/authentication.md) for bounded recovery and browser handling.
 
@@ -77,21 +77,31 @@ Once connected, ask for a read-only model query. Website access is a separate re
 
 ## 7. Use, update, or remove Fotor
 
+DeepSeek Harness Web 0.3.0-rc.1 and 0.3.0-rc.2 skip Fotor 0.8.1 at startup. Keep its profile and source registration. Use the matching update below, then restart Web and check the resolved version, six skills and MCP connection. Preserve any disabled component. If the original version remains installed, stop and keep the update logs. Do not switch sources or discard the OAuth directory.
+
 Examples: “Use Fotor's existing connection to list image models”; “Connect to the Fotor website”; or explicitly choose `/fotor-connect`. Media requests follow their own skill and credit notice rules.
 
-For the recorded Git source:
+For a Git installation that tracks a branch, update the recorded source.
 
 ```bash
 dsh plugin --profile "$FOTOR_PROFILE" update @fotor-ai/dsh-fotor-plugin --ignore-scripts
 ```
 
-For npm, select an explicitly published target:
+For a pinned Git installation, keep the repository and replace `<ref>` with the intended published tag or full commit. A name-only update can retain the old revision.
+
+```bash
+dsh plugin --profile "$FOTOR_PROFILE" update "@fotor-ai/dsh-fotor-plugin@git+https://github.com/fotor-ai/dsh-fotor-plugin.git#<ref>" --ignore-scripts
+```
+
+For npm, replace `<target-version>` with the exact published version.
 
 ```bash
 dsh plugin --profile "$FOTOR_PROFILE" update "@fotor-ai/dsh-fotor-plugin@<target-version>" --ignore-scripts
 ```
 
-During historical 0.6.0-test.2 acceptance, immediate `@next` updates retained 0.6.0-test.1; exact-version updates passed. Neither `@latest` success nor success after 24 hours is established. Keep release-age protection; an acceptance-only exception needs separate approval for the exact target version. Do not treat reinstall or cache clearing as a successful upgrade. Verify installed version/files and restart the host so its module generation and paths are refreshed. Preserve the profile and custom store.
+pnpm 11.28.5 can select an older version during the first 24 hours after npm publication, even when the registry tag has changed. Keep release-age protection enabled. Wait for the interval to pass before installing or updating. An acceptance-only exception requires separate approval for the exact version.
+
+Verify the installed files, version and resource paths after restarting Web. Preserve the existing profile and store. Clearing caches or reinstalling cannot demonstrate an in-place update.
 
 Before upgrading 0.6.0, record the native source, profile, store, enabled state and explicit configuration without reading token files. With no overrides, 0.6.1 resolves paths when the host loads the Bundle. Existing complete configuration and explicit disabled settings remain authoritative: upgrading does not reopen a component the user disabled. Preserve valid custom paths and connection parameters; use native configuration only to correct or remove an obsolete path override. An npm version selector is not a Git-source update; source changes use the deliberate remove/add procedure below.
 

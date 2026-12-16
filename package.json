@@ -1,6 +1,6 @@
 {
   "name": "@fotor-ai/dsh-fotor-plugin",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Connect to the Fotor MCP service to create images, video and audio.",
   "author": {
     "name": "Fotor"
@@ -10,8 +10,8 @@
   "license": "Apache-2.0",
   "private": true,
   "engines": {
-    "dsh": ">=0.2.1-rc.2 <0.3.0-0",
-    "node": ">=24.2.0 <25.0.0 || 26.x"
+    "dsh": ">=0.3.0-rc.1",
+    "node": "^24.22.3 || >=26.13.1"
   },
   "icon": "./assets/logo.svg",
   "files": [
@@ -30,11 +30,27 @@
     }
   },
   "dependencies": {
-    "mcp-remote": "0.15.2"
+    "mcp-remote": "0.18.3"
   },
   "type": "module",
   "exports": {
     "./skills": "./runtime/skills.mjs",
     "./mcp": "./runtime/mcp.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-mcp-client": ">=0.3.0-rc.1",
+    "@deepseek-ai/dsh-skill-filesystem": ">=0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "^3.20.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-mcp-client": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-skill-filesystem": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
   }
 }
