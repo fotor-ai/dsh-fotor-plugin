@@ -12,7 +12,7 @@ export const NAME = '@fotor-ai/dsh-fotor-plugin';
 export const REPOSITORY = 'https://github.com/fotor-ai/dsh-fotor-plugin';
 export const GRAPH_SHA256 = 'ef5b3d6be6d2316c08765212e8758e86e914abcac294e1c4b97fa317b6733f6a';
 export const NPM_VERSION = '11.21.1';
-export const NODE_RANGE = '>=24.2.0 <25.0.0 || 26.x';
+export const NODE_RANGE = '^24.22.3 || >=26.13.1';
 const ownFiles = ['cordis.patch.yml', 'configuration.example.yml', 'INSTALL.md',
   'skills', 'assets', 'README.md', 'LICENSE', 'runtime'];
 const runtimeFiles = ['runtime/config.mjs', 'runtime/client.mjs', 'runtime/lifecycle.mjs', 'runtime/skills.mjs', 'runtime/mcp.mjs', 'runtime/lease.mjs'];
@@ -31,8 +31,10 @@ export function supportedNode(version) {
   const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version);
   if (!match) return false;
   const [major, minor, patch] = match.slice(1).map(Number);
-  return [major, minor, patch].every(Number.isSafeInteger)
-    && ((major === 24 && minor >= 2) || major === 26);
+  if (![major, minor, patch].every(Number.isSafeInteger)) return false;
+  if (major === 24) return minor > 22 || (minor === 22 && patch >= 3);
+  if (major === 26) return minor > 13 || (minor === 13 && patch >= 1);
+  return major > 26;
 }
 export function safePath(name) {
   assert(name && !name.includes('\\') && !name.includes(':') && !/[\x00-\x1f\x7f]/.test(name),
@@ -197,7 +199,6 @@ export function verifyPacked(archive, expected, dependencies, manifest) {
   return files;
 }
 export async function build({ input, output, report, npm = 'npm' }) {
-  assert(supportedNode(process.versions.node), 'Use stable Node 24.2.0 or later in 24.x, or Node 26.x');
   assert(!fs.lstatSync(input).isSymbolicLink(), 'Input directory must not be a symbolic link');
   input = fs.realpathSync(input);
   output = path.resolve(output); report = path.resolve(report);
@@ -217,6 +218,7 @@ export async function build({ input, output, report, npm = 'npm' }) {
   const inside = (child, parent) => child === parent || child.startsWith(parent + path.sep);
   assert(!inside(output, input) && !inside(report, input) && !inside(report, output), 'Outputs and report must be separate from input');
   assert(!fs.existsSync(output) && !fs.existsSync(report), 'Output/report must be new');
+  assert(supportedNode(process.versions.node), 'Use stable Node.js matching ' + NODE_RANGE);
   const { manifest, graph, files: sourceFiles } = validateInput(input);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'fotor-npm-build-'));
   let publishedOutput = false;

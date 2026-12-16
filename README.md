@@ -1,6 +1,6 @@
 # Fotor for DeepSeek Harness
 
-> Requires DeepSeek Harness Web `>=0.3.0-rc.1`. For Web 0.3.0-rc.1 and 0.3.0-rc.2, use stable Node 24.x from 24.22.3 or 26.x from 26.13.1. Check the release record for tested host versions and installation routes.
+> Requires DeepSeek Harness Web `>=0.3.0-rc.1`. Use a stable Node.js version matching `^24.22.3 || >=26.13.1`. Check the release record for tested host versions and installation routes.
 
 <p align="center"><img src="assets/logo.svg" width="72" alt="Fotor logo" /></p>
 
@@ -25,7 +25,7 @@ Create images, video and audio with Fotor through DeepSeek Harness Web and an au
 | Declared host range | `>=0.3.0-rc.1` |
 | Web host baseline | DeepSeek Harness 0.3.0-rc.1 |
 | Bridge | mcp-remote 0.18.3 |
-| Bridge Node range | `>=24.2.0 <25.0.0 \|\| 26.x`, stable versions |
+| Bridge Node range | `^24.22.3 \|\| >=26.13.1`, stable versions |
 | License | Apache-2.0 |
 
 ## Verification scope
@@ -60,7 +60,7 @@ Installation automatically obtains **mcp-remote 0.18.3**. Git sources download i
 
 Follow the [complete installation guide](INSTALL.md):
 
-1. Check DeepSeek Harness Web `>=0.3.0-rc.1`. For 0.3.0-rc.1 and 0.3.0-rc.2, use stable Node **24.x from 24.22.3 or 26.x from 26.13.1**.
+1. Check DeepSeek Harness Web `>=0.3.0-rc.1`. The bridge requires stable Node.js `^24.22.3 || >=26.13.1`.
 2. Install one source with lifecycle scripts disabled.
 3. In Web, open **Plugins → Add plugin** for a browser installation. Click **Enable now** after installing from either entry. Both enabled-by-default adapters resolve their paths automatically.
 4. Complete browser consent when required; existing valid authorization is reused.

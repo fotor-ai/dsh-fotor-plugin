@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           package-manager-cache: false
       - name: Pin npm
         run: npm install --global npm@11.21.1 --ignore-scripts --no-audit --no-fund
@@ -89,7 +89,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           registry-url: https://registry.npmjs.org/
           package-manager-cache: false
       - run: npm install --global npm@11.21.1 --ignore-scripts --no-audit --no-fund

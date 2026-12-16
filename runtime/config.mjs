@@ -14,7 +14,12 @@ const execute = promisify(execFile);
 const CALL_TIMEOUT_SECONDS = 300;
 export function supportedNode(version) {
   const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version);
-  return !!match && ((Number(match[1]) === 24 && Number(match[2]) >= 2) || Number(match[1]) === 26);
+  if (!match) return false;
+  const [major, minor, patch] = match.slice(1).map(Number);
+  if (![major, minor, patch].every(Number.isSafeInteger)) return false;
+  if (major === 24) return minor > 22 || (minor === 22 && patch >= 3);
+  if (major === 26) return minor > 13 || (minor === 13 && patch >= 1);
+  return major > 26;
 }
 export function requireValue(condition, message) {
   if (!condition) throw new Error('Fotor configuration: ' + message);
@@ -55,7 +60,7 @@ export async function resolveMcp(input = {}, options = {}) {
   await absoluteResource(command);
   await access(command, constants.X_OK);
   const version = command === process.execPath ? process.versions.node : (await execute(command, ['--version'], { timeout: 5000, env: childEnvironment({}) })).stdout.trim().replace(/^v/, '');
-  requireValue(supportedNode(version), 'use stable Node 24.2.0 or later in 24.x, or Node 26.x');
+  requireValue(supportedNode(version), 'use stable Node.js matching ^24.22.3 || >=26.13.1');
   const suppliedArgs = input.args;
   requireValue(suppliedArgs === undefined || (Array.isArray(suppliedArgs) && suppliedArgs.length >= 2 && suppliedArgs.every(value => typeof value === 'string')), 'args must be a complete bridge argument array');
   const proxy = suppliedArgs?.[0] ?? path.join(path.dirname(createRequire(path.join(packageRoot, 'package.json')).resolve('mcp-remote/package.json')), 'dist/proxy.js');

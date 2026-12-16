@@ -4,7 +4,7 @@ DeepSeek Harness is abbreviated as `dsh` in commands and native identifiers. Che
 
 ## 1. Check prerequisites
 
-Use DeepSeek Harness Web `>=0.3.0-rc.1`. For Web 0.3.0-rc.1 and 0.3.0-rc.2, use stable Node 24.x from 24.22.3 or 26.x from 26.13.1. Check `dsh --version` and `node --version` first. Later releases must also meet their own Node requirements. Desktop, headless and ACP require separate acceptance.
+Use DeepSeek Harness Web `>=0.3.0-rc.1`. The bridge requires stable Node.js `^24.22.3 || >=26.13.1`, matching Web 0.3.0-rc.2. Use 24.22.3 or newer in the 24.x line, or 26.13.1 or newer. Node.js 25 is excluded. Check `dsh --version` and `node --version` first. Later releases must also meet their own Node requirements. Desktop, headless and ACP require separate acceptance.
 
 ## 2. Choose one source
 

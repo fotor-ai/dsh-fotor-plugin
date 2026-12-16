@@ -8,7 +8,7 @@ DeepSeek Harness is abbreviated as `dsh` in commands and native identifiers.
 
 ## Ownership and baseline
 
-This Bundle requires DeepSeek Harness Web `>=0.3.0-rc.1`. For Web 0.3.0-rc.1 use stable Node 24.x from 24.22.3 or 26.x from 26.13.1. DeepSeek Harness owns the stdio client and tool permissions. The package-managed `mcp-remote 0.18.3` bridge owns OAuth and its credential store. The host may expose tools directly or through programmatic tool calling. Check the connection and actual tool availability before reporting success. Desktop, headless and ACP require separate acceptance.
+This Bundle requires DeepSeek Harness Web `>=0.3.0-rc.1`. The bridge requires stable Node.js `^24.22.3 || >=26.13.1`, matching Web 0.3.0-rc.2. Check any explicit bridge command against the same range. DeepSeek Harness owns the stdio client and tool permissions. The package-managed `mcp-remote 0.18.3` bridge owns OAuth and its credential store. The host may expose tools directly or through programmatic tool calling. Check the connection and actual tool availability before reporting success. Desktop, headless and ACP require separate acceptance.
 
 Use this guide with the [shared runtime workflow](mcp-integration.md#runtime-workflow). Installation, authorization, actual calls, website access, restart reuse and reauthorization recovery are distinct outcomes. Do not infer full support from one successful call.
 
