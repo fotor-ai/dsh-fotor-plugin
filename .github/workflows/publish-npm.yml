@@ -22,7 +22,7 @@ env:
   VERSION: ${{ inputs.version }}
   CHANNEL: ${{ inputs.channel }}
   # Stable npm version that a next publication must preserve.
-  EXPECTED_LATEST: 0.8.0
+  EXPECTED_LATEST: 0.8.1
 jobs:
   build:
     runs-on: ubuntu-24.04

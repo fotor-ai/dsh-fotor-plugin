@@ -1,11 +1,11 @@
 # Fotor for DeepSeek Harness
 
-> Requires stable Node 24.2.0 or later within 24.x, or stable Node 26.x. Current acceptance uses Linux DeepSeek Harness Web 0.2.1-rc.3. Earlier rc.2 results retain their original scope. Use the release's recorded results for the exact tested host, runtime and installation route.
+> Requires DeepSeek Harness Web `>=0.3.0-rc.1`. For Web 0.3.0-rc.1 and 0.3.0-rc.2, use stable Node 24.x from 24.22.3 or 26.x from 26.13.1. Check the release record for tested host versions and installation routes.
 
 <p align="center"><img src="assets/logo.svg" width="72" alt="Fotor logo" /></p>
 
 <p align="center">
-  <img src="https://img.shields.io/static/v1?label=version&amp;message=0.8.1&amp;color=087f8c&amp;style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/static/v1?label=version&amp;message=0.8.2&amp;color=087f8c&amp;style=flat-square" alt="Version" />
   <img src="https://img.shields.io/static/v1?label=channel&amp;message=production&amp;color=238636&amp;style=flat-square" alt="Release channel" />
   <a href="LICENSE"><img src="https://img.shields.io/static/v1?label=license&amp;message=Apache-2.0&amp;color=57606a&amp;style=flat-square" alt="Apache-2.0 license" /></a>
 </p>
@@ -18,14 +18,14 @@ Create images, video and audio with Fotor through DeepSeek Harness Web and an au
 | Field | Value |
 | --- | --- |
 | Bundle | `@fotor-ai/dsh-fotor-plugin` |
-| Version | `0.8.1` |
+| Version | `0.8.2` |
 | Release channel | `production` |
 | Service environment | `production` |
 | MCP endpoint | `https://mcp.fotor.com/mcp` |
-| Declared host range | `>=0.2.1-rc.2 <0.3.0-0` |
-| Host baseline | Linux DeepSeek Harness Web 0.2.1-rc.3 |
-| Bridge | mcp-remote 0.15.2 |
-| Node range | `>=24.2.0 <25.0.0 \|\| 26.x`, stable versions |
+| Declared host range | `>=0.3.0-rc.1` |
+| Web host baseline | DeepSeek Harness 0.3.0-rc.1 |
+| Bridge | mcp-remote 0.18.3 |
+| Bridge Node range | `>=24.2.0 <25.0.0 \|\| 26.x`, stable versions |
 | License | Apache-2.0 |
 
 ## Verification scope
@@ -54,19 +54,19 @@ dsh plugin --profile web add "git+https://github.com/fotor-ai/dsh-fotor-plugin.g
 
 This is the standalone root Bundle for [https://github.com/fotor-ai/dsh-fotor-plugin](https://github.com/fotor-ai/dsh-fotor-plugin). Use its root Git source only after the selected channel contains this version. The [multi-platform repository](https://github.com/fotor-ai/fotor-agent-plugins) documents this external source; it no longer distributes new DeepSeek Harness packages. Existing subdirectory installations require a one-way native source migration.
 
-The Bundle identity is `@fotor-ai/dsh-fotor-plugin`. After the corresponding npm channel is published, its alternative is `dsh plugin --profile web add "@fotor-ai/dsh-fotor-plugin" --ignore-scripts` (production) or `dsh plugin --profile web add "@fotor-ai/dsh-fotor-plugin@next" --ignore-scripts` (test). Verify the resolved version and select one source only. Bare-name npm installation follows `latest`.
+To install this version from npm, first confirm that the registry lists it and that it meets your package manager's release-age policy. Then run `dsh plugin --profile web add "@fotor-ai/dsh-fotor-plugin@0.8.2" --ignore-scripts`. Use only one source.
 
-Installation automatically obtains **mcp-remote 0.15.2**. Git sources download it through the host package manager; npm artifacts carry its complete locked runtime tree. Fotor skills remain script-free. No installation hook runs code; host activation starts connection and may open browser consent. Node is not bundled.
+Installation automatically obtains **mcp-remote 0.18.3**. Git sources download it through the host package manager; npm artifacts carry its complete locked runtime tree. Fotor skills remain script-free. No installation hook runs code; host activation starts connection and may open browser consent. Node is not bundled.
 
 Follow the [complete installation guide](INSTALL.md):
 
-1. Check Linux DeepSeek Harness Web `0.2.1-rc.3` and stable Node **24.2.0 or later within 24.x, or 26.x**.
+1. Check DeepSeek Harness Web `>=0.3.0-rc.1`. For 0.3.0-rc.1 and 0.3.0-rc.2, use stable Node **24.x from 24.22.3 or 26.x from 26.13.1**.
 2. Install one source with lifecycle scripts disabled.
-3. In Web, click **Enable now** after installation; in CLI, start the selected profile. Both enabled-by-default adapters resolve their paths automatically.
+3. In Web, open **Plugins → Add plugin** for a browser installation. Click **Enable now** after installing from either entry. Both enabled-by-default adapters resolve their paths automatically.
 4. Complete browser consent when required; existing valid authorization is reused.
 5. Verify actual skill and tool discovery. Configure the model account separately; website access is a separate request.
 
-The declared host range is `>=0.2.1-rc.2 <0.3.0-0`; matching versions are not automatically verified. Desktop, headless and ACP require separate acceptance.
+The declared host range is `>=0.3.0-rc.1`; matching versions are not automatically verified. Desktop, headless and ACP require separate acceptance.
 
 <a id="dsh-configuration-and-connection"></a>
 
@@ -82,20 +82,22 @@ Use the user's confirmed daily ordinary browser. MCP-only requests do not reques
 
 ### DeepSeek Harness updates
 
-For a recorded Git source:
+If Web skips the old 0.8.1 Bundle, retain its profile and update from the original source. Restart Web after updating.
+
+For a Git installation that tracks a branch, update the recorded source. For a pinned installation, use the [same-repository update procedure](INSTALL.md#7-use-update-or-remove-fotor) with the target tag or commit.
 
 ```bash
 dsh plugin --profile web update @fotor-ai/dsh-fotor-plugin --ignore-scripts
 dsh plugin --profile web why @fotor-ai/dsh-fotor-plugin
 ```
 
-For a recorded npm source, replace `<target-version>` with the approved, published version:
+For an npm installation, update to this exact version once it is available.
 
 ```bash
-dsh plugin --profile web update "@fotor-ai/dsh-fotor-plugin@<target-version>" --ignore-scripts
+dsh plugin --profile web update "@fotor-ai/dsh-fotor-plugin@0.8.2" --ignore-scripts
 ```
 
-During historical 0.6.0-test.2 acceptance, immediate `@next` updates retained 0.6.0-test.1; exact-version native updates passed. An unqualified update can also retain the saved version. Neither `@latest` update success nor eventual success after 24 hours is established. Use the [maintenance procedure](INSTALL.md#7-use-update-or-remove-fotor); keep release-age protection and request separate approval for any exact-version exception. Never apply an npm selector to a Git source as an ordinary update.
+pnpm 11.28.5 can select an older version during the first 24 hours after publication. Keep release-age protection enabled. If the expected version is unavailable, wait and check the registry again. Preserve the original Git or npm source.
 
 Verify the source, version, files and actual skill/bridge directories in a new process. Preserve profile/store, credentials and connection parameters. If installation used a custom `--store-dir`, pass that same argument to updates and removal. A zero exit code with the old version is not an upgrade; cache clearing or reinstall does not turn it into a pass.
 
@@ -103,21 +105,7 @@ Verify the source, version, files and actual skill/bridge directories in a new p
 
 ### DeepSeek Harness source selection and removal
 
-#### Production release
-
-First verify that the selected revision contains the DeepSeek Harness Bundle. Install this scoped package and its pinned bridge dependency to the chosen profile. Select Web **Enable now** or load the CLI profile; both components then configure automatically unless explicit user settings disable them. Record the old source and scope, remove only this Fotor Bundle through native controls, then add the selected source. Preserve the external credential directory and valid overrides; verify automatically resolved paths when enabling the new package.
-
-```bash
-dsh plugin --profile web add "git+https://github.com/fotor-ai/dsh-fotor-plugin.git" --ignore-scripts
-```
-
-#### Test release
-
-First verify that the selected revision contains the DeepSeek Harness Bundle. Install this scoped package and its pinned bridge dependency to the chosen profile. Select Web **Enable now** or load the CLI profile; both components then configure automatically unless explicit user settings disable them. Record the old source and scope, remove only this Fotor Bundle through native controls, then add the selected source. Preserve the external credential directory and valid overrides; verify automatically resolved paths when enabling the new package.
-
-```bash
-dsh plugin --profile web add "git+https://github.com/fotor-ai/dsh-fotor-plugin.git#release/test" --ignore-scripts
-```
+To change sources, first record the profile, current source and any custom store or credential directory. Follow the [source change procedure](INSTALL.md#7-use-update-or-remove-fotor), then use the [installation instructions](#dsh-installation) above. An ordinary update keeps the same source.
 
 Legacy `fotor` and scoped packages are different identities. Stop Fotor components and record old source/profile/store/paths and explicit overrides, then remove the old Bundle with `dsh plugin --profile web remove fotor --config.ignore-scripts=true`. Add one scoped source. Version 0.6.1 resolves its runtime paths automatically unless explicit overrides apply; preserve valid values and correct or remove only obsolete path overrides through native configuration. Preserve disabled settings, model settings, the external credential directory, callback/security parameters and daily browser state; do not automatically remove the old external bridge.
 
