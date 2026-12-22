@@ -1,4 +1,4 @@
-# Host activation resolves local paths; package installation has no lifecycle hook.
+# Both Web components use the host services and follow their own enabled state.
 - insert:
     - id: fotor-skills
       name: '@fotor-ai/dsh-fotor-plugin/skills'

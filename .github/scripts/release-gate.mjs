@@ -127,9 +127,12 @@ export function verifyArtifact(directory, version) {
   assert.equal(manifest.version, version);
   assert.equal(manifest.repository, REPOSITORY);
   assert(!manifest.private && !manifest.scripts);
-  assert.equal(manifest.engines?.node, NODE_RANGE, 'Unexpected bridge Node range');
-  assert.deepEqual(manifest.dependencies, { 'mcp-remote': '0.18.3' });
-  assert.deepEqual(manifest.bundleDependencies, ['mcp-remote']);
+  assert.equal(manifest.engines?.node, NODE_RANGE, 'Unexpected Web Node range');
+  assert.deepEqual(report.dependencies, []);
+  for (const key of ['dependencies', 'optionalDependencies', 'devDependencies', 'bundleDependencies', 'bundledDependencies']) {
+    assert(!Object.hasOwn(manifest, key), 'Unexpected dependency field: ' + key);
+  }
+  assert(![...files.keys()].some(name => name.split('/').includes('node_modules')), 'Unexpected dependency in artifact');
   return report;
 }
 export function verifyProvenance(document, { integrity, sha, ref }) {
