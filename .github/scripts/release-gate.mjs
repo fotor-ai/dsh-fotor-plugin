@@ -5,7 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { NAME, REPOSITORY, GRAPH_SHA256, NPM_VERSION, canonical, tarFiles, sha256 } from './pack-npm.mjs';
+import { NAME, REPOSITORY, GRAPH_SHA256, NPM_VERSION, NODE_RANGE, canonical, tarFiles, sha256 } from './pack-npm.mjs';
 
 const repo = 'fotor-ai/dsh-fotor-plugin';
 const registry = 'https://registry.npmjs.org/';
@@ -108,7 +108,7 @@ export function verifyArtifact(directory, version) {
   assert.equal(report.format_version, 1);
   assert.equal(report.dependency_graph_sha256, GRAPH_SHA256);
   assert.equal(report.npm, NPM_VERSION);
-  assert.equal(report.node, '24.17.0', 'Publication requires the fixed build runtime');
+  assert.equal(report.node, '24.22.3', 'Publication requires the fixed build runtime');
   assert.equal(path.basename(report.file), report.file);
   assert.deepEqual(fs.readdirSync(directory).sort(), [report.file, 'npm-report.json'].sort());
   const archive = fs.readFileSync(path.join(directory, report.file));
@@ -127,8 +127,12 @@ export function verifyArtifact(directory, version) {
   assert.equal(manifest.version, version);
   assert.equal(manifest.repository, REPOSITORY);
   assert(!manifest.private && !manifest.scripts);
-  assert.deepEqual(manifest.dependencies, { 'mcp-remote': '0.18.3' });
-  assert.deepEqual(manifest.bundleDependencies, ['mcp-remote']);
+  assert.equal(manifest.engines?.node, NODE_RANGE, 'Unexpected Web Node range');
+  assert.deepEqual(report.dependencies, []);
+  for (const key of ['dependencies', 'optionalDependencies', 'devDependencies', 'bundleDependencies', 'bundledDependencies']) {
+    assert(!Object.hasOwn(manifest, key), 'Unexpected dependency field: ' + key);
+  }
+  assert(![...files.keys()].some(name => name.split('/').includes('node_modules')), 'Unexpected dependency in artifact');
   return report;
 }
 export function verifyProvenance(document, { integrity, sha, ref }) {

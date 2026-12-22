@@ -1,16 +1,16 @@
 # Install and use Fotor with DeepSeek Harness
 
-DeepSeek Harness is abbreviated as `dsh` in commands and native identifiers. This guide describes automatic configuration introduced in Fotor 0.6.1. Version 0.6.0 uses its documented manual configuration. Read the package README's version and channel, and choose a source that actually contains the target version. A candidate snapshot does not publish the npm package or change either default branch.
+DeepSeek Harness is abbreviated as `dsh` in commands and native identifiers. Check the version and channel in the [package README](README.md) and confirm that your source offers that version. For an existing installation, go to [updates](#7-use-update-or-remove-fotor).
 
 ## 1. Check prerequisites
 
-Use DeepSeek Harness Web `>=0.3.0-rc.1`. This candidate targets Web `0.3.0-rc.1` with stable Node 24.x from 24.22.3 or 26.x from 26.13.1. Check both `dsh --version` and `node --version` before installing. Node is external. Later host versions must also satisfy the host’s own Node requirements. Desktop, headless and ACP require separate acceptance.
+Use DeepSeek Harness Web `>=0.3.0-rc.1` with stable Node.js `^24.22.3 || >=26.13.1`. Check `dsh --version` and `node --version`. Also satisfy the installed host's own requirements. Desktop, headless and ACP require separate acceptance.
 
 ## 2. Choose one source
 
-GitHub downloads the pinned **mcp-remote 0.18.3** dependency through the host package manager. npm artifacts carry its complete reviewed runtime tree. Neither path needs a separate bridge installation. Skills remain script-free; the package has no installation lifecycle hook.
+Git and npm both use native Web MCP and OAuth. No additional client, installation hook or runtime package download is required.
 
-Choose one source and a profile. Test channels must actually contain the requested version before use:
+Choose one source and profile. GitHub and npm can publish at different times. The default GitHub branch and the unqualified npm package select stable releases. Use the test selectors only for a prerelease.
 
 ```bash
 FOTOR_PROFILE=web
@@ -25,7 +25,7 @@ dsh plugin --profile "$FOTOR_PROFILE" add "@fotor-ai/dsh-fotor-plugin@next" --ig
 dsh plugin --profile "$FOTOR_PROFILE" add /absolute/path/to/fotor-package --ignore-scripts
 ```
 
-Run only the command for the chosen source. The Web **Plugins → Add plugin** entry accepts the same npm or GitHub source. After installation, click the host's **Enable now** button (or the Bundle switch). This selects the Bundle; its two components then activate automatically. The package cannot enable a Bundle the host has not loaded. Package name is `@fotor-ai/dsh-fotor-plugin` for both. Keep the original custom `--store-dir` argument for every later update/removal.
+In Web, open **Plugins → Add plugin → Official npm registry**. Enter the package specifier for the intended version and verify the resolved version before selecting **Enable now**. For Git, choose the Git entry instead. Keep the original custom `--store-dir` argument for subsequent operations.
 
 ## 3. Verify installation
 
@@ -35,74 +35,73 @@ dsh plugin --profile "$FOTOR_PROFILE" list --depth Infinity --json
 dsh plugin --profile "$FOTOR_PROFILE" why @fotor-ai/dsh-fotor-plugin
 ```
 
-Use the returned package root and actual dependency resolution for diagnosis, not a guessed pnpm store directory. Bundled npm dependencies can be absent from the ordinary dependency list; the installed package carries `node_modules/mcp-remote/package.json` and its `dist/client.js` and `dist/proxy.js`. Git installations use package-manager-owned links. Verify the bridge is 0.18.3.
-
-Installation success is the expected version/source and complete files. It does not prove MCP connection. Never read the bridge's token files to diagnose installation.
+Check one source, the expected version, `cordis.patch.yml` and the installed `skills` directory. This Bundle has no runtime dependency tree.
 
 ## 4. Load the Bundle and resolve configuration
 
-New installations require **no manual path configuration**. Start the chosen profile or allow the running Web host to load the Bundle:
+Start Web in the same profile.
 
 ```bash
 dsh --profile "$FOTOR_PROFILE"
 ```
 
-The package declares both adapters enabled. A saved explicit disabled override still wins. Skills are resolved relative to the installed Fotor package; Node comes from the running Web host; the bridge is resolved from the package's dependencies. Only this package's skill root is scanned.
-
-The adapter creates complete native `command`, `args`, `env` and `cwd` values in memory. Credentials default to `<active-profile-directory>/fotor/mcp-auth`, outside the installation. The default callback is loopback port 3335. A conflicting listener produces a diagnosis; stop the conflicting task or configure an unused port without changing an existing authorization's parameters casually.
-
-Optional MCP settings include `endpoint` (production Fotor by default; a loopback service is for isolated acceptance), `callbackPort`, and existing native stdio fields. A supplied `args` array is complete, not an append. Explicit `env.MCP_REMOTE_CONFIG_DIR` is preserved. The [full legacy configuration example](configuration.example.yml) remains available for advanced overrides; it is never auto-applied. Overrides replace the complete `config` object, not a deep merge.
+The two enabled components register skills and a Streamable HTTP service. A default install requires no manual path configuration. The [optional profile override](configuration.example.yml) is never loaded automatically. It leaves MCP disabled. Each override replaces the complete component configuration. Keep one service named `fotor` and one skill provider. Resolve any conflicting service before connecting.
 
 ### Tool call timeouts
 
-The native `fotor-mcp` component defaults to `toolCallTimeoutMs: 300000` (a total deadline in milliseconds). The generated bridge arguments use 300 seconds for response headers and body inactivity; the connection timeout stays 20 seconds. Startup recovery and the ten-minute authorization wait are separate limits.
-
-To change the host deadline, set `toolCallTimeoutMs` in the component's native configuration. A saved complete `args` override retains its own bridge limits. Inspect both layers if a call ends early; edit or remove only the intended overrides through the same profile. No credential change is needed. A response near the upstream deadline can still be lost: keep any known task ID and never automatically repeat a submission.
+The host allows 20 seconds to start a connection and 600 seconds for browser consent. The tool deadline defaults to 300 seconds. Change `toolCallTimeoutMs` only with permission. On cancellation, timeout or an unknown result stop the operation, preserve any task ID and avoid duplicate requests.
 
 ## 5. Verify skills and existing overrides
 
-For ordinary use, verify the native skill menu/provider discovers the actual Fotor skills and their own `references` directories. A green component indicator without discovered entries is insufficient. Read known references through native `read`; the Shell sandbox may hide an otherwise readable host path.
-
-Old complete configuration is accepted. If an old skill or bridge path no longer exists, preserve the record and remove only the obsolete override using native profile configuration to adopt automatic resolution, or supply the corrected path. Do not edit package caches, reset unrelated settings or clear credentials. Resolve duplicate Fotor providers/services before enabling another copy.
+Check that `fotor-connect`, `fotor-credits`, `fotor-upload`, `fotor-image`, `fotor-video` and `fotor-audio` all resolve to this package. Each has four local references. Preserve the skill path, profile, store, timeouts and disabled states. Fix stale paths only after checking the installation.
 
 <a id="6-authorize-then-enable-the-connection"></a>
 
 ## 6. Authorize and verify the connection
 
-In 0.6.1 this sequence is managed automatically after host activation. The independent bridge client reuses authorization or opens the daily browser. Complete login/consent there. It must connect and discover tools, then exit with its callback listener closed before the proxy starts. Model account login remains a separate user action.
+Open **Plugins → Fotor**. Web reuses a valid native grant. With user approval select **Connect Fotor**, complete the browser flow and return to Web. Signing in again can invalidate another client's grant for the same Fotor account. Web owns the callback, credentials, refresh and tool permissions. Model-provider login and website access remain separate.
 
-Connection diagnostics are `preparing`, `waiting-authorization`, `connected`, `failed` or `stopped`. The adapter being active is not a connected MCP. Authorization waits at most ten minutes and can be cancelled by disabling the MCP component. Failure does not loop through browser prompts; deliberately disable/enable to retry. Use the [authentication guide](skills/fotor-connect/references/authentication.md) for bounded recovery and browser handling.
-
-Once connected, ask for a read-only model query. Website access is a separate request; preserve browser login and open each original handoff once. Never infer website login from MCP success.
+Verify `https://mcp.fotor.com/mcp` and a nonempty tool list. In a new conversation use the [connection skill](skills/fotor-connect/references/authentication.md) for an approved read-only image model query. Check the actual result. If rejected, cancelled or unclear, stop without retrying. Never share codes or callback links.
 
 ## 7. Use, update, or remove Fotor
 
-DeepSeek Harness 0.3.0-rc.1 skips Fotor 0.8.1 at startup. Keep its profile and source registration. Use the matching update below, then restart Web and check the resolved version, six skills and MCP connection. Preserve any disabled component. If the original version remains installed, stop and keep the update logs. Do not switch sources or discard the OAuth directory.
+For a 0.8.2 upgrade keep the recorded source and existing profile. Stop the old connection. Leave its credential directory untouched. Web uses its own account store and may need a new grant. Review overrides for the old `stdio` transport, `command`, `args`, `env`, `cwd` and callback settings. The adapter rejects obsolete options by name. Remove them explicitly and preserve disabled states. Restart Web and repeat the checks above.
 
-Examples: “Use Fotor's existing connection to list image models”; “Connect to the Fotor website”; or explicitly choose `/fotor-connect`. Media requests follow their own skill and credit notice rules.
-
-For the recorded Git source:
+For a Git installation that tracks a branch, update the recorded source.
 
 ```bash
 dsh plugin --profile "$FOTOR_PROFILE" update @fotor-ai/dsh-fotor-plugin --ignore-scripts
 ```
 
-For npm, select an explicitly published target:
+For a pinned Git installation, keep the repository and replace `<ref>` with the intended published tag or full commit. A name-only update can retain the old revision.
+
+```bash
+dsh plugin --profile "$FOTOR_PROFILE" update "@fotor-ai/dsh-fotor-plugin@git+https://github.com/fotor-ai/dsh-fotor-plugin.git#<ref>" --ignore-scripts
+```
+
+For npm, replace `<target-version>` with the exact published version.
 
 ```bash
 dsh plugin --profile "$FOTOR_PROFILE" update "@fotor-ai/dsh-fotor-plugin@<target-version>" --ignore-scripts
 ```
 
-During historical 0.6.0-test.2 acceptance, immediate `@next` updates retained 0.6.0-test.1; exact-version updates passed. Neither `@latest` success nor success after 24 hours is established. Keep release-age protection; an acceptance-only exception needs separate approval for the exact target version. Do not treat reinstall or cache clearing as a successful upgrade. Verify installed version/files and restart the host so its module generation and paths are refreshed. Preserve the profile and custom store.
+pnpm 11.28.5 can select an older version during the first 24 hours after npm publication, even when the registry tag has changed. Keep release-age protection enabled. Wait for the interval to pass before installing or updating. An acceptance-only exception requires separate approval for the exact version.
 
-Before upgrading 0.6.0, record the native source, profile, store, enabled state and explicit configuration without reading token files. With no overrides, 0.6.1 resolves paths when the host loads the Bundle. Existing complete configuration and explicit disabled settings remain authoritative: upgrading does not reopen a component the user disabled. Preserve valid custom paths and connection parameters; use native configuration only to correct or remove an obsolete path override. An npm version selector is not a Git-source update; source changes use the deliberate remove/add procedure below.
+Verify the installed files, version and resource paths after restarting Web. Preserve the existing profile and store. Clearing caches or reinstalling cannot demonstrate an in-place update.
 
-For removal:
+To change sources deliberately, disable the Bundle and remove the old source first. Keep the profile and store.
 
 ```bash
 dsh plugin --profile "$FOTOR_PROFILE" remove @fotor-ai/dsh-fotor-plugin --config.ignore-scripts=true
 ```
 
-Stop the components first. Removal stops their processes but leaves credentials and explicit user configuration. Source switching uses deliberate removal/addition in the same profile/store; keep one source and one component pair. For the older unscoped `fotor` identity, remove that exact name before adding the scoped package. Keep old external bridge directories unless separately authorized to remove them.
+Removal unregisters the components. Leave previous credential directories and user settings intact. Use native account controls to sign out only when requested.
 
-Uninstall does not revoke server-side consent. Reinstalling in the same profile and credential directory can reuse accepted authorization; enabling still establishes a new connection. Verify that connection with an actual read-only query. A different `DSH_HOME`, profile, explicit `MCP_REMOTE_CONFIG_DIR` or connection parameters can select a different cache, and expired or rejected authorization can require new consent. Automatic configuration never migrates or copies tokens. Isolated acceptance cleanup may remove only that task's temporary state after all owned processes stop.
+### One-time npm migration from 0.8.2
+
+With pnpm 11.28.5 the native update alone can leave the old bundled dependencies inside the plugin. The updated manifest and lock can be correct while the old files still exist. Git users and fresh npm installations should have no such directory.
+
+1. Before updating, stop Web. Record the profile, source, store and settings. Use the profile root from `dsh plugin --profile "$FOTOR_PROFILE" root` to locate `@fotor-ai/dsh-fotor-plugin`. Save a list of the old plugin's private `node_modules` files, SHA-256 hashes, modes and link targets. Check ownership against the original 0.8.2 npm artifact. Leave the profile's top-level dependency directory and package store alone.
+2. Run the same-source npm update above. Keep Web stopped. Verify the installed version, source and lock. The new package must declare no runtime dependencies.
+3. Inspect only the plugin's nested `@fotor-ai/dsh-fotor-plugin/node_modules`. Skip this step if absent. If its contents still match the saved 0.8.2 inventory, move that directory intact to a private rollback location outside the profile and any module search path. Verify the moved inventory and the absence of the nested directory. Never move a shared folder or follow links out of the plugin. If ownership, paths, permissions or contents differ, stop and investigate.
+4. Keep credentials and model settings unchanged. Restart Web. Verify one account, six skills and a single native service when enabled. Check that disabled components stay disabled. Keep the rollback copy separate from the active installation.

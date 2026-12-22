@@ -10,12 +10,12 @@ import { gunzipSync } from 'node:zlib';
 
 export const NAME = '@fotor-ai/dsh-fotor-plugin';
 export const REPOSITORY = 'https://github.com/fotor-ai/dsh-fotor-plugin';
-export const GRAPH_SHA256 = 'ef5b3d6be6d2316c08765212e8758e86e914abcac294e1c4b97fa317b6733f6a';
+export const GRAPH_SHA256 = createHash('sha256').update('{}').digest('hex');
 export const NPM_VERSION = '11.21.1';
-export const NODE_RANGE = '>=24.2.0 <25.0.0 || 26.x';
+export const NODE_RANGE = '^24.22.3 || >=26.13.1';
 const ownFiles = ['cordis.patch.yml', 'configuration.example.yml', 'INSTALL.md',
   'skills', 'assets', 'README.md', 'LICENSE', 'runtime'];
-const runtimeFiles = ['runtime/config.mjs', 'runtime/client.mjs', 'runtime/lifecycle.mjs', 'runtime/skills.mjs', 'runtime/mcp.mjs', 'runtime/lease.mjs'];
+const runtimeFiles = ['runtime/config.mjs', 'runtime/skills.mjs', 'runtime/mcp.mjs'];
 const refNames = ['authentication.md', 'credits.md', 'mcp-integration.md', 'media-upload.md'];
 const json = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
@@ -31,8 +31,10 @@ export function supportedNode(version) {
   const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version);
   if (!match) return false;
   const [major, minor, patch] = match.slice(1).map(Number);
-  return [major, minor, patch].every(Number.isSafeInteger)
-    && ((major === 24 && minor >= 2) || major === 26);
+  if (![major, minor, patch].every(Number.isSafeInteger)) return false;
+  if (major === 24) return minor > 22 || (minor === 22 && patch >= 3);
+  if (major === 26) return minor > 13 || (minor === 13 && patch >= 1);
+  return major > 26;
 }
 export function safePath(name) {
   assert(name && !name.includes('\\') && !name.includes(':') && !/[\x00-\x1f\x7f]/.test(name),
@@ -66,7 +68,6 @@ export function validateInput(input) {
   assert.match(manifest.version, /^\d+\.\d+\.\d+(?:-test\.[1-9]\d*)?$/);
   assert.equal(manifest.repository, REPOSITORY);
   assert.equal(manifest.private, true);
-  assert.deepEqual(manifest.dependencies, { 'mcp-remote': '0.18.3' });
   assert.deepEqual(manifest.engines, { dsh: '>=0.3.0-rc.1', node: NODE_RANGE });
   const peers = {
     '@deepseek-ai/dsh-mcp-client': manifest.engines.dsh,
@@ -79,7 +80,7 @@ export function validateInput(input) {
   assert.deepEqual(manifest.dsh, { bundle: { patch: './cordis.patch.yml' } });
   assert.deepEqual([...manifest.files].sort(), [...ownFiles].sort());
   const allowed = ['name', 'version', 'description', 'author', 'homepage', 'repository',
-    'license', 'private', 'engines', 'icon', 'files', 'dsh', 'dependencies', 'type', 'exports', 'peerDependencies', 'peerDependenciesMeta'];
+    'license', 'private', 'engines', 'icon', 'files', 'dsh', 'type', 'exports', 'peerDependencies', 'peerDependenciesMeta'];
   assert.equal(manifest.type, 'module');
   assert.deepEqual(manifest.exports, { './skills': './runtime/skills.mjs', './mcp': './runtime/mcp.mjs' });
   assert(Object.keys(manifest).every(key => allowed.includes(key)), 'Unexpected manifest field');
@@ -89,9 +90,8 @@ export function validateInput(input) {
   assert.equal(lock.requires, true);
   assert.deepEqual(Object.keys(lock).sort(), ['lockfileVersion', 'name', 'packages', 'requires', 'version']);
   assert.deepEqual(lock.packages[''], Object.fromEntries(
-    ['name', 'version', 'license', 'dependencies', 'engines', 'peerDependencies', 'peerDependenciesMeta'].map(key => [key, manifest[key]])));
-  const graph = Object.fromEntries(Object.entries(lock.packages).filter(([key]) => key));
-  assert.equal(sha256(canonical(graph)), GRAPH_SHA256, 'Dependency lock differs from reviewed graph');
+    ['name', 'version', 'license', 'engines', 'peerDependencies', 'peerDependenciesMeta'].map(key => [key, manifest[key]])));
+  assert.deepEqual(Object.keys(lock.packages), [''], 'Unexpected runtime dependency');
   const releaseFiles = ['.github/workflows/publish-npm.yml',
     '.github/scripts/pack-npm.mjs', '.github/scripts/release-gate.mjs'];
   const files = tree(input);
@@ -116,7 +116,7 @@ export function validateInput(input) {
       .map(item => item.path.slice(prefix.length)).sort(), refNames);
     assert.match(fs.readFileSync(path.join(input, prefix, 'authentication.md'), 'utf8'), /^---\nplatform: dsh\n---/);
   }
-  return { manifest, lock, graph, files };
+  return { manifest, files };
 }
 
 // Read the actual npm tarball, including PAX paths. No archive is extracted.
@@ -183,11 +183,11 @@ function runNpm(npm, args, cwd, env) {
   assert(result.status === 0, 'npm ' + args[0] + ' failed: ' + (result.error?.message || result.stderr || result.stdout));
   return result.stdout.trim();
 }
-export function verifyPacked(archive, expected, dependencies, manifest) {
+export function verifyPacked(archive, expected, manifest) {
   const files = tarFiles(archive);
   const packedManifest = JSON.parse(files.get('package.json')?.data.toString() || '{}');
   assert.deepEqual(packedManifest, manifest, 'Unexpected npm publication manifest');
-  const allExpected = new Map([...expected, ...dependencies]);
+  const allExpected = new Map(expected);
   allExpected.set('package.json', { sha256: sha256(Buffer.from(JSON.stringify(manifest, null, 2) + '\n')), mode: 0o644 });
   assert.deepEqual([...files.keys()].sort(), [...allExpected.keys()].sort(), 'Missing or extra packed files');
   for (const [name, item] of files) {
@@ -197,7 +197,6 @@ export function verifyPacked(archive, expected, dependencies, manifest) {
   return files;
 }
 export async function build({ input, output, report, npm = 'npm' }) {
-  assert(supportedNode(process.versions.node), 'Use stable Node 24.2.0 or later in 24.x, or Node 26.x');
   assert(!fs.lstatSync(input).isSymbolicLink(), 'Input directory must not be a symbolic link');
   input = fs.realpathSync(input);
   output = path.resolve(output); report = path.resolve(report);
@@ -217,7 +216,8 @@ export async function build({ input, output, report, npm = 'npm' }) {
   const inside = (child, parent) => child === parent || child.startsWith(parent + path.sep);
   assert(!inside(output, input) && !inside(report, input) && !inside(report, output), 'Outputs and report must be separate from input');
   assert(!fs.existsSync(output) && !fs.existsSync(report), 'Output/report must be new');
-  const { manifest, graph, files: sourceFiles } = validateInput(input);
+  assert(supportedNode(process.versions.node), 'Use stable Node.js matching ' + NODE_RANGE);
+  const { manifest, files: sourceFiles } = validateInput(input);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'fotor-npm-build-'));
   let publishedOutput = false;
   let publishedReport = false;
@@ -241,63 +241,23 @@ export async function build({ input, output, report, npm = 'npm' }) {
       NPM_CONFIG_AUDIT: 'false', NPM_CONFIG_FUND: 'false' });
     fs.writeFileSync(env.NPM_CONFIG_GLOBALCONFIG, '');
     assert.equal(runNpm(npm, ['--version'], stage, env), NPM_VERSION, 'Unexpected build npm version');
-    runNpm(npm, ['ci', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], stage, env);
-    console.error('Locked installation complete; verifying dependency archives.');
-    const dependencyFiles = new Map();
-    const dependencyRecords = [];
-    for (const [location, entry] of Object.entries(graph).sort()) {
-      assert(location.startsWith('node_modules/'));
-      safePath(location);
-      const dir = path.join(stage, location);
-      assert(!fs.lstatSync(dir).isSymbolicLink(), 'Unexpected installed dependency link');
-      const actual = json(path.join(dir, 'package.json'));
-      assert.equal(actual.version, entry.version, 'Installed dependency version mismatch');
-      assert.equal(actual.name, location.split('node_modules/').at(-1), 'Installed dependency name mismatch');
-      assert(!entry.hasInstallScript && !actual.scripts?.install && !actual.scripts?.preinstall && !actual.scripts?.postinstall,
-        'Unreviewed dependency install hook');
-      // npm ci has already fetched and integrity-checked these archives. Reuse only
-      // this build's isolated content-addressed cache, never a user's cache.
-      const [algorithm, integrity] = entry.integrity.split('-', 2);
-      const digest = Buffer.from(integrity, 'base64').toString('hex');
-      const cached = path.join(env.NPM_CONFIG_CACHE, '_cacache', 'content-v2', algorithm,
-        digest.slice(0, 2), digest.slice(2, 4), digest.slice(4));
-      const archive = fs.readFileSync(cached);
-      assert.equal(createHash(algorithm).update(archive).digest('base64'), integrity, 'Dependency integrity mismatch');
-      const original = tarFiles(archive);
-      const licenses = [...original.keys()].filter(name => /(^|\/)(licen[sc]e|copying|notice)(\.|$)/i.test(name));
-      assert(licenses.length > 0 || (typeof actual.license === 'string' && actual.license === entry.license),
-        'Missing dependency license declaration: ' + actual.name);
-      for (const [name, item] of original) {
-        const filename = location + '/' + name;
-        const installed = path.join(stage, filename);
-        assert(fs.lstatSync(installed).isFile() && !fs.lstatSync(installed).isSymbolicLink(), 'Missing dependency resource');
-        assert.equal(sha256(fs.readFileSync(installed)), item.sha256, 'Installed dependency resource differs');
-        // npm normalizes archive permissions to 0644/0755.
-        const mode = item.mode & 0o111 ? 0o755 : 0o644;
-        dependencyFiles.set(filename, { sha256: item.sha256, mode });
-      }
-      dependencyRecords.push({ name: actual.name, version: actual.version, path: location,
-        resolved: entry.resolved, integrity: entry.integrity, license: actual.license, licenseFiles: licenses.sort(), licenseSource: licenses.length ? 'upstream license files' : 'package.json#license',
-        files: original.size });
-    }
     const npmManifest = { ...manifest };
     delete npmManifest.private;
-    npmManifest.bundleDependencies = ['mcp-remote'];
     npmManifest.publishConfig = { access: 'public', registry: 'https://registry.npmjs.org/' };
     fs.writeFileSync(path.join(stage, 'package.json'), JSON.stringify(npmManifest, null, 2) + '\n');
-    const packed = JSON.parse(runNpm(npm, ['pack', '--ignore-scripts', '--json'], stage, env));
+    const packed = JSON.parse(runNpm(npm, ['pack', '--offline', '--ignore-scripts', '--json'], stage, env));
     assert.equal(packed.length, 1);
     const filename = packed[0].filename;
     assert.equal(path.basename(filename), filename);
     const archive = fs.readFileSync(path.join(stage, filename));
     const expected = new Map(sourceFiles.filter(item => !item.path.startsWith('.github/') && item.path !== 'package-lock.json')
       .map(item => [item.path, item]));
-    const verified = verifyPacked(archive, expected, dependencyFiles, npmManifest);
+    const verified = verifyPacked(archive, expected, npmManifest);
     const result = { format_version: 1, name: NAME, version: manifest.version,
       input_sha256: sha256(canonical(sourceFiles)), dependency_graph_sha256: GRAPH_SHA256,
       node: process.versions.node, npm: NPM_VERSION, file: filename,
       sha256: sha256(archive), integrity: 'sha512-' + createHash('sha512').update(archive).digest('base64'),
-      dependencies: dependencyRecords, files: inventory(verified) };
+      dependencies: [], files: inventory(verified) };
     fs.mkdirSync(path.dirname(output), { recursive: true });
     fs.mkdirSync(output); publishedOutput = true;
     fs.writeFileSync(path.join(output, filename), archive, { flag: 'wx', mode: 0o644 });
