@@ -1,6 +1,4 @@
-# Optional legacy full override. New installations need no path configuration.
-# Copy outside the package only when intentionally overriding automatic values.
-# The adapter runs its client with the same connection arguments before the proxy.
+# Optional Web profile override. Keep automatic defaults unless customizing a field.
 # Overrides replace the complete config object; fields are not deep-merged.
 - id: fotor-skills
   disabled: false
@@ -16,30 +14,8 @@
   disabled: true
   config:
     serverName: fotor
-    transport: stdio
-    failOnStartupError: false
+    transport: streamable-http
+    endpoint: https://mcp.fotor.com/mcp
     reconnect:
       enabled: false
-    command: /absolute/path/to/node
-    args:
-      - /absolute/path/from/dependency-query/mcp-remote/dist/proxy.js
-      - https://mcp.fotor.com/mcp
-      - '3335'
-      - --host
-      - 127.0.0.1
-      - --transport
-      - http-only
-      - --resource
-      - https://mcp.fotor.com/mcp
-      - --auth-timeout
-      - '600'
-      - --connect-timeout
-      - '20'
-      - --headers-timeout
-      - '300'
-      - --body-timeout
-      - '300'
-    env:
-      MCP_REMOTE_CONFIG_DIR: /absolute/path/to/dsh-home/mcp-auth/fotor
-    cwd: /absolute/path/to/workspace
     toolCallTimeoutMs: 300000
